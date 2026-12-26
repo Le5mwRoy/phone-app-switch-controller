@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Switch 2 Controller - Phone UI Prototype</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: #0a0a0a;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .status-bar {
+    height: 44px;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    color: #888;
+    font-size: 12px;
+    border-bottom: 1px solid #222;
+  }
+  .controller {
+    flex: 1;
+    display: flex;
+    background: #1a1a1a;
+    position: relative;
+    padding: 12px;
+    gap: 12px;
+  }
+  .joycon-left, .joycon-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+    border-radius: 20px;
+    padding: 16px;
+    gap: 12px;
+    position: relative;
+    border: 2px solid #333;
+  }
+  .d-pad {
+    display: grid;
+    grid-template-columns: 60px 60px 60px;
+    grid-template-rows: 60px 60px 60px;
+    gap: 4px;
+    align-self: center;
+  }
+  .d-pad-btn {
+    width: 52px;
+    height: 52px;
+    background: #2a2a2a;
+    border-radius: 12px;
+    border: 2px solid #444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
+    font-size: 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .d-pad-btn:active { background: #444; color: #fff; }
+  .d-pad-up { grid-column: 2; grid-row: 1; }
+  .d-pad-down { grid-column: 2; grid-row: 3; }
+  .d-pad-left { grid-column: 1; grid-row: 2; }
+  .d-pad-right { grid-column: 3; grid-row: 2; }
+  .stick-left {
+    width: 70px;
+    height: 70px;
+    background: #2a2a2a;
+    border-radius: 50%;
+    border: 2px solid #444;
+    align-self: center;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    user-select: none;
+  }
+  .stick-left:active { cursor: grabbing; }
+  .stick-knob {
+    width: 30px;
+    height: 30px;
+    background: #666;
+    border-radius: 50%;
+    position: absolute;
+    transition: transform 0.1s ease-out;
+  }
+  .btn-minus {
+    width: 44px;
+    height: 24px;
+    background: #2a2a2a;
+    border-radius: 12px;
+    border: 1px solid #444;
+    align-self: center;
+    color: #666;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn-minus:active { background: #444; color: #fff; }
+  .btn-capture {
+    width: 44px;
+    height: 44px;
+    background: #2a2a2a;
+    border-radius: 50%;
+    border: 1px solid #444;
+    align-self: center;
+    color: #666;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn-capture:active { background: #444; color: #fff; }
+  .face-buttons {
+    display: grid;
+    grid-template-columns: 60px 60px;
+    grid-template-rows: 60px 60px;
+    gap: 12px;
+    align-self: center;
+    margin-top: auto;
+  }
+  .face-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+  }
+  .face-btn:active { transform: translateY(4px); box-shadow: 0 0 0 rgba(0,0,0,0.3); }
+  .btn-b { background: #e74c3c; }
+  .btn-a { background: #2ecc71; }
+  .btn-y { background: #3498db; }
+  .btn-x { background: #f1c40f; color: #000; }
+  .stick-right {
+    width: 70px;
+    height: 70px;
+    background: #2a2a2a;
+    border-radius: 50%;
+    border: 2px solid #444;
+    align-self: center;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    user-select: none;
+  }
+  .stick-right:active { cursor: grabbing; }
+  .btn-plus {
+    width: 44px;
+    height: 24px;
+    background: #2a2a2a;
+    border-radius: 12px;
+    border: 1px solid #444;
+    align-self: center;
+    color: #666;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn-plus:active { background: #444; color: #fff; }
+  .btn-home {
+    width: 44px;
+    height: 44px;
+    background: #2a2a2a;
+    border-radius: 50%;
+    border: 1px solid #444;
+    align-self: center;
+    color: #666;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .btn-home:active { background: #444; color: #fff; }
+  .shoulders {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 0 8px;
+  }
+  .shoulder-btn {
+    width: 70px;
+    height: 44px;
+    background: #2a2a2a;
+    border-radius: 8px;
+    border: 1px solid #444;
+    color: #888;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .shoulder-btn:active { background: #444; color: #fff; }
+  .active { background: #444 !important; color: #fff !important; }
+  .stick-active .stick-knob { background: #00d2ff; }
+  .conn-status {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    background: rgba(0,0,0,0.7);
+    border-radius: 20px;
+    font-size: 12px;
+    color: #ff6b6b;
+    border: 1px solid #ff6b6b;
+  }
+  .conn-status.connected { color: #51cf66; border-color: #51cf66; }
+</style>
+</head>
+<body>
+  <div class="status-bar">
+    <span>Switch 2 Controller</span>
+    <span id="battery">🔋 100%</span>
+  </div>
+
+  <div class="conn-status" id="connStatus">Disconnected</div>
+
+  <div class="controller">
+    <div class="joycon-left">
+      <div class="d-pad">
+        <div class="d-pad-btn d-pad-up" id="dpadUp">▲</div>
+        <div class="d-pad-btn d-pad-left" id="dpadLeft">◀</div>
+        <div class="d-pad-btn d-pad-down" id="dpadDown">▼</div>
+        <div class="d-pad-btn d-pad-right" id="dpadRight">▶</div>
+      </div>
+      <div class="stick-left" id="stickLeft">
+        <div class="stick-knob" id="stickLeftKnob"></div>
+      </div>
+      <div class="btn-minus" id="btnMinus">−</div>
+      <div class="btn-capture" id="btnCapture">□</div>
+    </div>
+    <div class="joycon-right">
+      <div class="face-buttons">
+        <div class="face-btn btn-b" id="btnB">B</div>
+        <div class="face-btn btn-a" id="btnA">A</div>
+        <div class="face-btn btn-y" id="btnY">Y</div>
+        <div class="face-btn btn-x" id="btnX">X</div>
+      </div>
+      <div class="stick-right" id="stickRight">
+        <div class="stick-knob" id="stickRightKnob"></div>
+      </div>
+      <div class="btn-plus" id="btnPlus">+</div>
+      <div class="btn-home" id="btnHome">⌂</div>
+    </div>
+  </div>
+
+  <div class="shoulders">
+    <div class="shoulder-btn" id="btnZL">ZL</div>
+    <div class="shoulder-btn" id="btnL">L</div>
+    <div class="shoulder-btn" id="btnR">R</div>
+    <div class="shoulder-btn" id="btnZR">ZR</div>
+  </div>
+
+  <script>
+    const state = {
+      dpad: { up: false, down: false, left: false, right: false },
+      buttons: { a: false, b: false, x: false, y: false, minus: false, plus: false, capture: false, home: false },
+      shoulders: { zl: false, l: false, r: false, zr: false },
+      sticks: { left: { x: 0, y: 0 }, right: { x: 0, y: 0 } }
+    };
+
+    function setActive(id, active) {
+      const el = document.getElementById(id);
+      if (active) el.classList.add('active');
+      else el.classList.remove('active');
+    }
+
+    function pressBtn(key, id) {
+      return (e) => {
+        e.preventDefault();
+        state.buttons[key] = e.type.includes('down') || e.type === 'touchstart' || e.type === 'mousedown';
+        setActive(id, state.buttons[key]);
+        console.log('Button', key, state.buttons[key] ? 'PRESSED' : 'RELEASED');
+      };
+    }
+
+    ['dpadUp', 'dpadDown', 'dpadLeft', 'dpadRight'].forEach(id => {
+      const el = document.getElementById(id);
+      const key = id.replace('dpad', '').toLowerCase();
+      el.addEventListener('mousedown', pressBtn(key, id));
+      el.addEventListener('mouseup', pressBtn(key, id));
+      el.addEventListener('touchstart', pressBtn(key, id));
+      el.addEventListener('touchend', pressBtn(key, id));
+    });
+
+    [['btnA','a'], ['btnB','b'], ['btnX','x'], ['btnY','y'], ['btnMinus','minus'], ['btnPlus','plus'], ['btnCapture','capture'], ['btnHome','home']].forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      el.addEventListener('mousedown', pressBtn(key, id));
+      el.addEventListener('mouseup', pressBtn(key, id));
+      el.addEventListener('touchstart', pressBtn(key, id));
+      el.addEventListener('touchend', pressBtn(key, id));
+    });
+
+    [['btnZL','zl'], ['btnL','l'], ['btnR','r'], ['btnZR','zr']].forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      el.addEventListener('mousedown', pressBtn(key, id));
+      el.addEventListener('mouseup', pressBtn(key, id));
+      el.addEventListener('touchstart', pressBtn(key, id));
+      el.addEventListener('touchend', pressBtn(key, id));
+    });
+
+    function initStick(stickId, knobId, stickKey) {
+      const stick = document.getElementById(stickId);
+      const knob = document.getElementById(knobId);
+      const rect = stick.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = (rect.width / 2) - (knob.offsetWidth / 2);
+
+      let active = false;
+
+      function move(clientX, clientY) {
+        if (!active) return;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        const nx = dx / maxR;
+        const ny = dy / maxR;
+        state.sticks[stickKey] = { x: nx, y: ny };
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        stick.classList.add('stick-active');
+        console.log(`Stick ${stickKey}: x=${nx.toFixed(2)}, y=${ny.toFixed(2)}`);
+      }
+
+      function start(e) {
+        e.preventDefault();
+        active = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        move(clientX, clientY);
+      }
+
+      function end(e) {
+        e.preventDefault();
+        active = false;
+        state.sticks[stickKey] = { x: 0, y: 0 };
+        knob.style.transform = `translate(0px, 0px)`;
+        stick.classList.remove('stick-active');
+        console.log(`Stick ${stickKey}: RELEASED`);
+      }
+
+      stick.addEventListener('mousedown', start);
+      window.addEventListener('mousemove', e => { if (active) move(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', end);
+      stick.addEventListener('touchstart', start, { passive: false });
+      window.addEventListener('touchmove', e => { if (active) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+      window.addEventListener('touchend', end);
+    }
+
+    initStick('stickLeft', 'stickLeftKnob', 'left');
+    initStick('stickRight', 'stickRightKnob', 'right');
+  </script>
+</body>
+</html>
